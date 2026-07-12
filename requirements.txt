@@ -1,0 +1,15 @@
+requests
+tqdm
+pwntools
+gmpy2
+pycryptodome
+fastecdsa
+ecdsa
+jupyterlab
+jupyterlab-language-pack-zh-TW
+jupyterlab-execute-time
+jupyterlab-code-formatter
+jupyterlab-spellchecker
+jupyter-resource-usage
+jupyterlab-git
+jupyterlab-nord-theme

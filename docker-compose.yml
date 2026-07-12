@@ -1,0 +1,15 @@
+services:
+  sagemath:
+    build: .
+    container_name: sagemath
+    command: /home/sage/entrypoint.sh
+    environment:
+      - SHELL=/bin/fish
+      - JUPYTER_CONFIG_DIR=/home/sage/.jupyter
+    tty: true
+    stdin_open: true
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./code:/home/sage/code
+      - ./jupyter:/home/sage/.jupyter
