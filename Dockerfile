@@ -30,10 +30,11 @@ RUN curl -s https://ohmyposh.dev/install.sh | bash -s
 COPY cccat.omp.json /home/sage/
 COPY config.fish /home/sage/.config/fish/config.fish
 RUN mkdir -p /home/sage/.jupyter && sudo chown -R sage:sage \
-    /home/sage/cccat.omp.json \ 
+    /home/sage/cccat.omp.json \
     /home/sage/.config \
     /home/sage/.jupyter
-ENV SHELL=/bin/fish
+ENV SHELL=/bin/fish \
+    JUPYTER_CONFIG_DIR=/home/sage/.jupyter
 WORKDIR $HOME/code
 
 COPY entrypoint.sh /home/sage/
@@ -41,3 +42,6 @@ RUN sudo chmod +x /home/sage/entrypoint.sh
 
 # opencode
 RUN curl -fsSL https://opencode.ai/install | bash
+
+EXPOSE 8888
+CMD ["/home/sage/entrypoint.sh"]

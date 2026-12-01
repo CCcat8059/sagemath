@@ -4,28 +4,34 @@
 
 基於 `sagemath/sagemath:latest` 的開發環境，整合 Jupyter Lab、fish shell 與常用密碼學/數學工具。
 
-## 快速開始
+## 快速開始（Tailscale，建議）
+
+透過 Tailscale sidecar 接上 tailnet，不對外開放任何埠，只有 tailnet 內的裝置連得到。
+
+1. Tailscale 後台開啟 **MagicDNS** 與 **HTTPS Certificates**，在 Settings → Keys 產生 auth key。
+2. `cp .env.example .env`，填入 `TS_AUTHKEY`。
+3. `docker compose up -d --build`
+
+完成後開 `https://sagemath.<你的 tailnet>.ts.net` 使用 Jupyter Lab（名稱可用 `.env` 的 `TS_HOSTNAME` 修改）。
+
+- Jupyter 只綁在容器內的 `127.0.0.1:8888`，由 `tailscale serve` 以 HTTPS 轉發。
+- 用 `http://` 連進來會由 `http-redirect`（Caddy）導向 `https://`。
+- 預設不需登入；想加一層保護就在 `.env` 設 `JUPYTER_TOKEN`。
+- `data/tailscale/` 是 Tailscale 節點狀態，刪掉就要重新用 key 加入 tailnet。
+- 停止：`docker compose down`。
+
+## 單獨執行（不用 Tailscale）
 
 ```bash
-docker run -d --name sagemath -p 8888:8888 \
+docker run -d --name sagemath -p 127.0.0.1:8888:8888 \
   -v ./code:/home/sage/code \
   ghcr.io/cccat8059/sagemath:latest
 ```
 
-瀏覽器打開 `http://localhost:8888` 即可使用 Jupyter Lab。
+瀏覽器打開 `http://localhost:8888`。預設沒有 token，請只綁 `127.0.0.1`，
+或加上 `-e JUPYTER_TOKEN=<密碼>`。
 
-## 使用方式
-
-### 啟動 Jupyter Lab
-
-```bash
-docker compose up -d
-# 或
-docker run -d --name sagemath -p 8888:8888 \
-  ghcr.io/cccat8059/sagemath:latest
-```
-
-### VS Code 連線
+## VS Code 連線
 
 1. 安裝 Dev Containers extension
 2. F1 → "Dev Containers: Attach to Running Container"
@@ -67,8 +73,8 @@ volumes:
 ```bash
 git clone https://github.com/CCcat8059/sagemath.git
 cd sagemath
-docker compose build
-docker compose up -d
+cp .env.example .env   # 填入 TS_AUTHKEY
+docker compose up -d --build
 ```
 
 ## Tags
