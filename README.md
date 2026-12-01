@@ -45,7 +45,7 @@ docker exec -it sagemath fish
 
 ## 功能
 
-- **SageMath 10.9** + Python 3.12
+- **SageMath 10.10** + Python 3.12
 - **Jupyter Lab 4** 搭配繁體中文介面
 - **fish shell** + oh-my-posh
 - **常用工具**：git, curl, wget, bat, netcat
