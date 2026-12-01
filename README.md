@@ -15,7 +15,7 @@
 完成後開 `https://sagemath.<你的 tailnet>.ts.net` 使用 Jupyter Lab（名稱可用 `.env` 的 `TS_HOSTNAME` 修改）。
 
 - Jupyter 只綁在容器內的 `127.0.0.1:8888`，由 `tailscale serve` 以 HTTPS 轉發。
-- 用 `http://` 連進來會由 `http-redirect`（Caddy）導向 `https://`。
+- 請用 `https://` 開頭的網址；`http://` 沒有轉址，會連線被拒。
 - 預設不需登入；想加一層保護就在 `.env` 設 `JUPYTER_TOKEN`。
 - `data/tailscale/` 是 Tailscale 節點狀態，刪掉就要重新用 key 加入 tailnet。
 - 停止：`docker compose down`。

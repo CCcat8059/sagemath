@@ -14,16 +14,6 @@ services:
       - ./docker/tailscale-serve.json:/config/serve.json:ro
     restart: unless-stopped
 
-  # http://<名稱>.<tailnet>.ts.net 導向 https
-  http-redirect:
-    image: caddy:2.11.9-alpine
-    network_mode: service:tailscale
-    depends_on:
-      - tailscale
-    volumes:
-      - ./docker/http-redirect.Caddyfile:/etc/caddy/Caddyfile:ro
-    restart: unless-stopped
-
   sagemath:
     build: .
     container_name: sagemath
