@@ -1,0 +1,18 @@
+# 本機模式：不需要 Tailscale，Jupyter 開在 http://localhost:8888
+#   docker compose -f docker-compose.local.yml up -d --build
+# 和 Tailscale 版用同一個容器名稱，兩者不能同時執行，切換前先 down 另一邊。
+name: sagemath-local
+
+services:
+  sagemath:
+    build: .
+    container_name: sagemath
+    environment:
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}
+    ports:
+      - "127.0.0.1:${LOCAL_PORT:-8888}:8888"
+    tty: true
+    stdin_open: true
+    volumes:
+      - ./code:/home/sage/code
+      - ./jupyter:/home/sage/.jupyter

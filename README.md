@@ -20,7 +20,19 @@
 - `data/tailscale/` 是 Tailscale 節點狀態，刪掉就要重新用 key 加入 tailnet。
 - 停止：`docker compose down`。
 
-## 單獨執行（不用 Tailscale）
+## 本機模式（不用 Tailscale）
+
+沒有 auth key、或只想在自己電腦上用時：
+
+```bash
+docker compose -f docker-compose.local.yml up -d --build
+```
+
+瀏覽器打開 `http://localhost:8888`（只綁 `127.0.0.1`，可用 `LOCAL_PORT` 換埠）。
+和 Tailscale 版共用 `code/`、`jupyter/` 與容器名稱 `sagemath`，兩者不能同時執行，
+切換前先 `docker compose down` 或 `docker compose -f docker-compose.local.yml down`。
+
+也可以直接用 GHCR 的映像：
 
 ```bash
 docker run -d --name sagemath -p 127.0.0.1:8888:8888 \
@@ -28,8 +40,7 @@ docker run -d --name sagemath -p 127.0.0.1:8888:8888 \
   ghcr.io/cccat8059/sagemath:latest
 ```
 
-瀏覽器打開 `http://localhost:8888`。預設沒有 token，請只綁 `127.0.0.1`，
-或加上 `-e JUPYTER_TOKEN=<密碼>`。
+預設沒有 token，請保持只綁 `127.0.0.1`，或加上 `-e JUPYTER_TOKEN=<密碼>`。
 
 ## VS Code 連線
 
