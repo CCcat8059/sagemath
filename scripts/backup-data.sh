@@ -108,14 +108,20 @@ pull() {
   age -d -i "$identity" "$work/$archive" |
     docker run --rm -i -v "$staging:/dst" "$tar_image" tar -C /dst -xzpf -
 
-  for p in "${BACKUP_PATHS[@]}"; do
-    if [[ -e $p ]]; then
-      mv "$p" "$p.before-pull-$stamp"
-      echo "原本的 $p 已改名為 $p.before-pull-$stamp"
-    fi
-    [[ -e $staging/$p ]] && mv "$staging/$p" "$p"
-  done
-  rmdir "$staging"
+  # 部分目錄屬於 root 或容器內的使用者，搬移也在容器內以 root 執行。
+  # shellcheck disable=SC2016
+  docker run --rm -v "$root:/r" -w /r "$tar_image" sh -euc '
+    stamp=$1 staging=$2
+    shift 2
+    for p in "$@"; do
+      if [ -e "$p" ]; then
+        mv "$p" "$p.before-pull-$stamp"
+        echo "原本的 $p 已改名為 $p.before-pull-$stamp"
+      fi
+      if [ -e "$staging/$p" ]; then mv "$staging/$p" "$p"; fi
+    done
+    rmdir "$staging"
+  ' sh "$stamp" "${staging##*/}" "${BACKUP_PATHS[@]}"
 
   echo '啟動服務…'
   docker compose up -d --build --wait
