@@ -2,3 +2,5 @@ code/
 jupyter/
 data/
 .env
+.restore-*/
+*.before-pull-*

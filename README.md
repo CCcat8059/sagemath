@@ -20,6 +20,17 @@
 - `data/tailscale/` 是 Tailscale 節點狀態，刪掉就要重新用 key 加入 tailnet。
 - 停止：`docker compose down`。
 
+## 部署機與資料備份
+
+`code/`、`jupyter/`、`data/`（Tailscale 節點狀態）與 `.env` 不進版控，改以 age 加密存到 private repo
+`backup-data` 的 `sagemath` 分支（設定在 `backup-data.conf`，金鑰在 `~/.config/age/backup-data.txt`）。
+部署機上的專案放在 `~/deploy/sagemath`。
+
+- 更新部署機：在開發機 push `main` 後執行 `scripts/deploy-remote.sh [主機]`（預設 `cccatlab`）。
+- 切換部署機：舊機器 `scripts/backup-data.sh push`（停止並推送），新機器 `scripts/backup-data.sh pull`
+  （取回並啟動）。兩台不可同時執行。
+- 只備份不切換：`scripts/backup-data.sh push --restart`。
+
 ## 本機模式（不用 Tailscale）
 
 沒有 auth key、或只想在自己電腦上用時：
