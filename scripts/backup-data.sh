@@ -62,6 +62,22 @@ prepare_backup_repo() {
   fi
 }
 
+# 推送前確認遠端的最新備份就是這台上次推送或 pull 的那一版；若別台已推送較新的備份
+# （代表已切換部署機），拒絕推送，避免舊資料覆蓋新資料。
+ensure_latest_base() {
+  if [[ ! -d $work/.git ]]; then
+    prepare_backup_repo
+    return
+  fi
+  git -C "$work" ls-remote --exit-code --heads origin "$BACKUP_BRANCH" >/dev/null || return 0
+  git -C "$work" fetch -q origin "$BACKUP_BRANCH"
+  if [[ $(git -C "$work" rev-parse -q --verify HEAD || true) != "$(git -C "$work" rev-parse FETCH_HEAD)" ]]; then
+    echo "遠端的最新備份不是這台上次推送或取回的版本：" >&2
+    git -C "$work" show FETCH_HEAD:MANIFEST | sed 's/^/  /' >&2
+    die "其他機器可能已接手。若要以這台為準，先執行 scripts/backup-data.sh pull 取回最新資料。"
+  fi
+}
+
 require_data() {
   for p in "${BACKUP_REQUIRED[@]}"; do
     [[ -e $p ]] || die "這裡沒有正式資料：$root/$p（這台可能不是部署機）"
@@ -146,7 +162,7 @@ push() {
   local restart=0 staging hash
   [[ ${1:-} == --restart ]] && restart=1
   require_data
-  prepare_backup_repo
+  ensure_latest_base
   echo '停止服務…'
   docker compose down
 
@@ -196,7 +212,7 @@ online_backup() {
     fi
   fi
 
-  prepare_backup_repo
+  ensure_latest_base
   publish_snapshot "$staging" "$hash"
 }
 
