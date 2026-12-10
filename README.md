@@ -29,7 +29,9 @@
 - 更新部署機：在開發機 push `main` 後執行 `scripts/deploy-remote.sh [主機]`（預設 `cccatlab`）。
 - 切換部署機：舊機器 `scripts/backup-data.sh push`（停止並推送），新機器 `scripts/backup-data.sh pull`
   （取回並啟動）。兩台不可同時執行。
-- 只備份不切換：`scripts/backup-data.sh push --restart`。
+- 不停機備份一次：`scripts/backup-data.sh snapshot`（內容沒變則略過）。
+- 自動備份：部署機執行一次 `scripts/backup-data.sh install-timer`，每 10 分鐘檢查，有改動且安靜 30 分鐘
+  （或未推送超過 24 小時）就推送；`journalctl --user -u 'backup-data@*'` 看紀錄。
 
 ## 本機模式（不用 Tailscale）
 
